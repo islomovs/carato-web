@@ -220,9 +220,6 @@ export default function ProductInfo({ product, isLoading }: ProductInfoProps) {
           const activeVariant = selectedVariant ?? stableProduct.variants?.[0] ?? null;
           const weight = activeVariant?.weight ?? null;
           const metalPrice = activeVariant?.metalPrice ?? null;
-          const caratoTax =
-            (activeVariant?.shopMarginPercent ?? 0) +
-            (activeVariant?.caratoMarginPercent ?? 0);
           const isPriceIncreased = (stableProduct as any).isPriceIncreased ?? null;
 
           return (
@@ -250,25 +247,25 @@ export default function ProductInfo({ product, isLoading }: ProductInfoProps) {
                 </div>
               )}
 
-              {/* 3-column info box */}
+              {/* 2-column info box */}
               <div
-                className="w-full grid grid-cols-3"
+                className="w-full grid grid-cols-2"
                 style={{ background: "#F8FAFC", paddingTop: 24, paddingBottom: 24, paddingLeft: 40, paddingRight: 40 }}
               >
-                {/* Col 1 — ВЕС ТОВАРА */}
+                {/* Col 1 — weight */}
                 <div className="flex flex-col items-center gap-[2px]">
                   <span style={{ fontFamily: "Manrope, sans-serif", fontWeight: 400, fontSize: 12, lineHeight: "18px", letterSpacing: "0.8%", color: "#667085", textAlign: "center" }}>
-                    ВЕС ТОВАРА
+                    {t("infoWeight")}
                   </span>
                   <span style={{ fontFamily: "Manrope, sans-serif", fontWeight: 500, fontSize: 14, lineHeight: "20px", letterSpacing: "0.6%", color: "#000", textAlign: "center" }}>
-                    {weight != null ? `${weight} г` : "—"}
+                    {weight != null ? `${weight} ${t("gramShort")}` : "—"}
                   </span>
                 </div>
 
-                {/* Col 2 — СТОИМОСТЬ ЗОЛОТА */}
+                {/* Col 2 — metal price */}
                 <div className="flex flex-col items-center gap-[2px]">
                   <span style={{ fontFamily: "Manrope, sans-serif", fontWeight: 400, fontSize: 12, lineHeight: "18px", letterSpacing: "0.8%", color: "#667085", textAlign: "center" }}>
-                    СТОИМОСТЬ ЗОЛОТА
+                    {t("infoMetalPrice")}
                   </span>
                   <div className="flex items-center" style={{ gap: 2 }}>
                     <PriceArrow isPriceIncreased={isPriceIncreased} size={16} />
@@ -276,16 +273,6 @@ export default function ProductInfo({ product, isLoading }: ProductInfoProps) {
                       {metalPrice != null ? formatPrice(metalPrice) : "—"}
                     </span>
                   </div>
-                </div>
-
-                {/* Col 3 — НАЛОГ CARATO */}
-                <div className="flex flex-col items-center gap-[2px]">
-                  <span style={{ fontFamily: "Manrope, sans-serif", fontWeight: 400, fontSize: 12, lineHeight: "18px", letterSpacing: "0.8%", color: "#667085", textAlign: "center" }}>
-                    НАЛОГ CARATO
-                  </span>
-                  <span style={{ fontFamily: "Manrope, sans-serif", fontWeight: 500, fontSize: 14, lineHeight: "20px", letterSpacing: "0.6%", color: "#000", textAlign: "center" }}>
-                    {caratoTax}%
-                  </span>
                 </div>
               </div>
             </div>

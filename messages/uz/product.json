@@ -56,6 +56,9 @@
     "wrapWrist": "Bilagingizni ip yoki qog'oz lentasi bilan o'rang.",
     "wrapNeck": "Bo'yningizni ip yoki qog'oz lentasi bilan o'rang.",
     "wrapBody": "Kerakli tana qismini ip yoki qog'oz lentasi bilan o'rang.",
-    "invalidMeasurement": "To'g'ri son kiriting"
+    "invalidMeasurement": "To'g'ri son kiriting",
+    "infoWeight": "MAHSULOT OGʻIRLIGI",
+    "infoMetalPrice": "OLTIN NARXI",
+    "gramShort": "g"
   }
 }
