@@ -3,25 +3,18 @@
 import { useRef, useState, useEffect } from "react";
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
-import { MyOrdersAll } from "@/services/order";
+import { MyOrdersAll, MyOrderItem, getOrderById } from "@/services/order";
 import { createAtmosPayment } from "@/services/atmos";
 import { closePaymentTab, openPaymentTab, sendPaymentTab } from "@/lib/paymentTab";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
+import { getStatusConfig, isWithCourier, normalizeStatus } from "./orderStatus";
+import DeliveryCodeBlock from "./DeliveryCodeBlock";
 
 interface OrderCardProps {
   order: MyOrdersAll;
   onOpenDetails: () => void;
 }
-
-const statusColors: Record<string, string> = {
-  new: "bg-gray-500",
-  assembling: "bg-blue-500",
-  delivering: "bg-orange-500",
-  processed: "bg-green-500",
-  withdrawable: "bg-teal-500",
-  cancelled: "bg-red-600",
-};
 
 function formatDate(iso: string) {
   const d = new Date(iso);
@@ -33,19 +26,52 @@ function formatDate(iso: string) {
 
 export default function OrderCard({ order, onOpenDetails }: OrderCardProps) {
   const t = useTranslations("profile");
+  const locale = useLocale();
   const scrollRef = useRef<HTMLDivElement>(null);
   const [isScrolled, setIsScrolled] = useState(false);
   const [isOverflowing, setIsOverflowing] = useState(false);
   const [paying, setPaying] = useState(false);
 
-  const rawStatus = order.status?.toLowerCase() || "new";
-  const statusKey = rawStatus in statusColors ? rawStatus : "new";
-  const statusInfo = { label: t(statusKey), color: statusColors[statusKey] };
+  const statusConfig = getStatusConfig(order.status);
+  const statusInfo = {
+    label: t(`orderStatuses.${statusConfig.labelKey}`),
+    color: statusConfig.color,
+    hint: statusConfig.hintKey ? t(`orderStatusHints.${statusConfig.hintKey}`) : null,
+  };
   // Show pay button for unpaid online (ATMOS) orders; cash orders have no checkout URL
   const canPay =
     !order.isPaid &&
-    statusKey !== "cancelled" &&
+    normalizeStatus(order.status) !== "CANCELLED" &&
     (!!order.checkoutUrl || order.paymentType?.toUpperCase() === "ATMOS");
+
+  // The orders list API has no delivery code / courier — fetch the order only while it's with the courier
+  const withCourier = isWithCourier(order.status);
+  const [courierInfo, setCourierInfo] = useState<Pick<
+    MyOrderItem,
+    "deliveryCode" | "courierName" | "courierPhone"
+  > | null>(null);
+  useEffect(() => {
+    if (!withCourier) {
+      setCourierInfo(null);
+      return;
+    }
+    let cancelled = false;
+    getOrderById(order.id, locale)
+      .then((full) => {
+        if (!cancelled)
+          setCourierInfo({
+            deliveryCode: full.deliveryCode,
+            courierName: full.courierName,
+            courierPhone: full.courierPhone,
+          });
+      })
+      .catch(() => {
+        // no code block — the client can still open the order details
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [withCourier, order.id, locale]);
 
   useEffect(() => {
     const el = scrollRef.current;
@@ -86,6 +112,15 @@ export default function OrderCard({ order, onOpenDetails }: OrderCardProps) {
   return (
     <div className="flex flex-col gap-4 border border-[#CDD5DF] py-4 mb-6">
       <div className="flex flex-col gap-3 px-6">
+        {/* Delivery code — only while the order is with the courier */}
+        {withCourier && courierInfo?.deliveryCode && (
+          <DeliveryCodeBlock
+            code={courierInfo.deliveryCode}
+            courierName={courierInfo.courierName}
+            courierPhone={courierInfo.courierPhone}
+          />
+        )}
+
         {/* Info row */}
         <div className="flex flex-row justify-between">
           <div className="flex flex-col gap-1">
@@ -130,6 +165,10 @@ export default function OrderCard({ order, onOpenDetails }: OrderCardProps) {
             </Button>
           </div>
         </div>
+        {statusInfo.hint && (
+          <p className="font-light text-sm text-[#4B5565]">{statusInfo.hint}</p>
+        )}
+
         {/* Buttons: mobile below info */}
         <div className="flex md:hidden items-center gap-2">
           {canPay && (

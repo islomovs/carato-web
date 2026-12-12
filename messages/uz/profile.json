@@ -66,6 +66,43 @@
         "payOrder": "Buyurtmani to'lash",
         "payOrderPending": "To'lovga o'tish...",
         "noPaymentLink": "To'lov havolasini olib bo'lmadi",
-        "paymentError": "To'lovni boshlashda xatolik"
+        "paymentError": "To'lovni boshlashda xatolik",
+        "orderStatuses": {
+            "NEW": "Yangi",
+            "IN_ASSEMBLY": "Yig'ilmoqda",
+            "READY_FOR_DELIVERY": "Topshirishga tayyor",
+            "DELIVERING": "Kuryerda",
+            "NOT_DELIVERED": "Topshirilmadi",
+            "RETURNED_TO_WAREHOUSE": "Omborga qaytarildi",
+            "DELIVERED": "Yetkazildi",
+            "DONE": "Yakunlandi",
+            "CANCELLED": "Bekor qilindi",
+            "UNKNOWN": "Ishlov berilmoqda"
+        },
+        "orderStatusHints": {
+            "READY_FOR_DELIVERY": "Buyurtma yig'ildi, tez orada kuryerga topshiramiz",
+            "NOT_DELIVERED": "Kuryer buyurtmani topshira olmadi, siz bilan bog'lanamiz",
+            "RETURNED_TO_WAREHOUSE": "Buyurtma omborda, siz bilan bog'lanamiz"
+        },
+        "timeline": {
+            "title": "Buyurtma holati",
+            "PAID": "To'landi",
+            "IN_ASSEMBLY": "Yig'ilmoqda",
+            "READY_FOR_DELIVERY": "Topshirishga tayyor",
+            "DELIVERING": "Kuryerda",
+            "DELIVERED": "Yetkazildi"
+        },
+        "deliveryCode": {
+            "title": "Qabul qilish kodi",
+            "hint": "Buyurtmani qabul qilishda kodni kuryerga ayting",
+            "courier": "Kuryer"
+        },
+        "addressParts": {
+            "apartment": "{value}-xonadon",
+            "entrance": "{value}-podyezd",
+            "floor": "{value}-qavat"
+        },
+        "orderNumberTitle": "Buyurtma №{id}",
+        "loading": "Yuklanmoqda..."
     }
 }

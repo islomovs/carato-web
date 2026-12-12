@@ -62,7 +62,7 @@ export default function OrderDetails({
           >
             <div className="w-full md:w-[520px] h-full bg-white flex flex-col">
               <PageHeader
-                title={order ? `Заказ №${order.id}` : "Загрузка..."}
+                title={order ? t("orderNumberTitle", { id: order.id }) : t("loading")}
                 onBack={onClose}
                 onClose={onClose}
                 centeredTitle

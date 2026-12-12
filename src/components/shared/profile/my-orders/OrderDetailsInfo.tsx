@@ -8,6 +8,9 @@ import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { useState } from "react";
 import { toast } from "sonner";
+import { getStatusConfig, isWithCourier } from "./orderStatus";
+import DeliveryCodeBlock from "./DeliveryCodeBlock";
+import OrderTimeline from "./OrderTimeline";
 
 function formatDate(iso: string) {
   const d = new Date(iso);
@@ -36,14 +39,10 @@ export default function OrderDetailsInfo({ order }: OrderDetailsInfoProps) {
   const tCheckout = useTranslations("checkout");
   const [paying, setPaying] = useState(false);
 
-  const statusMap: Record<string, { label: string; color: string }> = {
-    new: { label: t("new"), color: "bg-gray-500" },
-    assembling: { label: t("assembling"), color: "bg-blue-500" },
-    delivering: { label: t("delivering"), color: "bg-orange-500" },
-    processed: { label: t("processed"), color: "bg-green-500" },
-    withdrawable: { label: t("withdrawable"), color: "bg-teal-500" },
-    cancelled: { label: t("cancelled"), color: "bg-red-600" },
-  };
+  const statusConfig = getStatusConfig(order.status);
+  const statusLabel = t(`orderStatuses.${statusConfig.labelKey}`);
+  const statusHint = statusConfig.hintKey ? t(`orderStatusHints.${statusConfig.hintKey}`) : null;
+  const showDeliveryCode = isWithCourier(order.status) && !!order.deliveryCode;
 
   const canPay =
     !order.isPaid &&
@@ -78,28 +77,40 @@ export default function OrderDetailsInfo({ order }: OrderDetailsInfoProps) {
 
   return (
     <>
+      {/* Delivery code — only while the order is with the courier */}
+      {showDeliveryCode && (
+        <DeliveryCodeBlock
+          code={order.deliveryCode as string}
+          courierName={order.courierName}
+          courierPhone={order.courierPhone}
+          className="mx-4 mt-4 md:mx-0 md:mt-0"
+        />
+      )}
+
       <div>
         <OrderInfoRow
           label={t("status")}
           value={
             <span className="flex items-center gap-2">
-              <span
-                className={`rounded-full w-2 h-2 ${
-                  statusMap[order.status?.toLowerCase() || "new"]?.color
-                }`}
-              />
-              {statusMap[order.status?.toLowerCase() || "new"]?.label}
+              <span className={`rounded-full w-2 h-2 ${statusConfig.color}`} />
+              {statusLabel}
             </span>
           }
         />
+        {statusHint && (
+          <p className="px-4 md:px-0 pt-3 font-light text-sm text-[#4B5565]">{statusHint}</p>
+        )}
+        <OrderTimeline status={order.status} isPaid={order.isPaid} history={order.statusHistory} />
         <OrderInfoRow label={t("date")} value={formatDate(order.createdTime)} />
         <OrderInfoRow label={t("fullName")} value={order.fullName} />
         <OrderInfoRow label={t("phone")} value={order.phone} />
         <OrderInfoRow
           label={t("deliveryAddress")}
-          value={`${order.address}${order.apartmentNumber ? `, кв. ${order.apartmentNumber}` : ""}${
-            order.entrance ? `, подъезд ${order.entrance}` : ""
-          }${order.floor ? `, этаж ${order.floor}` : ""}`}
+          value={`${order.address}${
+            order.apartmentNumber ? `, ${t("addressParts.apartment", { value: order.apartmentNumber })}` : ""
+          }${order.entrance ? `, ${t("addressParts.entrance", { value: order.entrance })}` : ""}${
+            order.floor ? `, ${t("addressParts.floor", { value: order.floor })}` : ""
+          }`}
         />
         <OrderInfoRow
           label={t("deliveryMethod")}

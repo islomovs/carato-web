@@ -52,10 +52,17 @@ interface PaginatedOrderResponse {
   empty: boolean;
 }
 
+export type OrderStatusHistoryItem = {
+  status: string;
+  statusName?: string | null;
+  time: string; // ISO date-time
+};
+
 export type MyOrdersAll = {
   id: number;
   createdTime: string;
   status: string;
+  statusName?: string | null;
   checkoutUrl: string;
   isPaid: boolean;
   paymentType?: string;
@@ -82,6 +89,12 @@ export interface MyOrderItem {
   comment: string;
   deliveryPreferredTime: string;
   status: string;
+  statusName?: string | null;
+  statusHistory?: OrderStatusHistoryItem[] | null;
+  /** 4-digit code the client tells the courier — present while the order is with the courier */
+  deliveryCode?: string | null;
+  courierName?: string | null;
+  courierPhone?: string | null;
   paymentType: string;
   isPaid: boolean;
   checkoutUrl: string;

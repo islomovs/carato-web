@@ -66,6 +66,43 @@
         "payOrder": "Оплатить заказ",
         "payOrderPending": "Переход к оплате...",
         "noPaymentLink": "Не удалось получить ссылку для оплаты",
-        "paymentError": "Ошибка при инициализации оплаты"
+        "paymentError": "Ошибка при инициализации оплаты",
+        "orderStatuses": {
+            "NEW": "Новый",
+            "IN_ASSEMBLY": "Собирается",
+            "READY_FOR_DELIVERY": "Готов к выдаче",
+            "DELIVERING": "У курьера",
+            "NOT_DELIVERED": "Не вручён",
+            "RETURNED_TO_WAREHOUSE": "Возврат на складе",
+            "DELIVERED": "Доставлен",
+            "DONE": "Завершён",
+            "CANCELLED": "Отменён",
+            "UNKNOWN": "В обработке"
+        },
+        "orderStatusHints": {
+            "READY_FOR_DELIVERY": "Заказ собран, скоро передадим курьеру",
+            "NOT_DELIVERED": "Курьер не смог вручить заказ, мы свяжемся с вами",
+            "RETURNED_TO_WAREHOUSE": "Заказ на складе, мы свяжемся с вами"
+        },
+        "timeline": {
+            "title": "Статус заказа",
+            "PAID": "Оплачен",
+            "IN_ASSEMBLY": "Собирается",
+            "READY_FOR_DELIVERY": "Готов к выдаче",
+            "DELIVERING": "У курьера",
+            "DELIVERED": "Доставлен"
+        },
+        "deliveryCode": {
+            "title": "Код для получения",
+            "hint": "Назовите код курьеру при получении",
+            "courier": "Курьер"
+        },
+        "addressParts": {
+            "apartment": "кв. {value}",
+            "entrance": "подъезд {value}",
+            "floor": "этаж {value}"
+        },
+        "orderNumberTitle": "Заказ №{id}",
+        "loading": "Загрузка..."
     }
 }
