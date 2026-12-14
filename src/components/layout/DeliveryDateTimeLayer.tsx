@@ -8,6 +8,7 @@ import { Button } from "../ui/button";
 import { motion, AnimatePresence } from "framer-motion";
 import PageHeader from "../shared/PageHeader";
 import useLockScroll from "@/hooks/useLockScroll";
+import { SIDE_LAYER_TRANSITION } from "./sideLayerTransition";
 import { UseFormSetValue } from "react-hook-form";
 import { useTranslations } from "next-intl";
 
@@ -100,7 +101,13 @@ export default function DeliveryDateTimeLayer({
     onClose();
   };
 
-  useLockScroll(open);
+  // Keep the page locked until the close animation has finished — unlocking mid-exit
+  // reflows the page underneath and makes the slide-out stutter on mobile.
+  const [locked, setLocked] = useState(open);
+  useEffect(() => {
+    if (open) setLocked(true);
+  }, [open]);
+  useLockScroll(locked);
 
   // Render into <body> so the panel is positioned against the viewport,
   // not against the (scrolled / transformed) checkout container.
@@ -109,7 +116,7 @@ export default function DeliveryDateTimeLayer({
   if (!mounted) return null;
 
   return createPortal(
-    <AnimatePresence>
+    <AnimatePresence onExitComplete={() => setLocked(false)}>
       {open && (
         <>
           {/* backdrop */}
@@ -128,7 +135,7 @@ export default function DeliveryDateTimeLayer({
             initial={{ x: "100%" }}
             animate={{ x: 0 }}
             exit={{ x: "100%" }}
-            transition={{ type: "tween", ease: [0.32, 0.72, 0, 1], duration: 0.35 }}
+            transition={SIDE_LAYER_TRANSITION}
             style={{ willChange: "transform" }}
             className="fixed inset-0 md:top-4 md:right-4 md:bottom-4 md:left-auto
             md:rounded-[8px] flex z-[60] bg-white overflow-hidden md:justify-end mb-0"

@@ -174,3 +174,14 @@ header {
   padding-right: var(--removed-body-scroll-bar-size, 0px);
   transition: padding-right 0s;
 }
+
+/* iOS zooms the page when a focused field's font is under 16px, and doesn't zoom back out.
+   Unlayered on purpose so it beats Tailwind's text-[14px] utilities. iOS only (WebKit
+   touch-callout), so Android/desktop keep the 14px design and pinch-zoom stays enabled. */
+@supports (-webkit-touch-callout: none) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  textarea,
+  select {
+    font-size: 16px !important;
+  }
+}

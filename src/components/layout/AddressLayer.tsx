@@ -8,8 +8,10 @@ import PageHeader from "../shared/PageHeader";
 import useLockScroll from "@/hooks/useLockScroll";
 import { useTranslations } from "next-intl";
 import { useForm } from "react-hook-form";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import YandexMap from "../shared/YandexMap";
+import { SIDE_LAYER_TRANSITION } from "./sideLayerTransition";
 
 type AddressValues = {
   address: string;
@@ -75,10 +77,28 @@ export default function AddressLayer({
     onSelect(getValues());
   };
 
-  useLockScroll(open);
+  // Keep the page locked until the close animation has finished — unlocking mid-exit
+  // reflows the page underneath and makes the slide-out stutter on mobile.
+  const [locked, setLocked] = useState(open);
+  useEffect(() => {
+    if (open) setLocked(true);
+  }, [open]);
+  useLockScroll(locked);
 
-  return (
-    <AnimatePresence>
+  // The Yandex map is heavy to create; mount it only once the slide-in has finished,
+  // so it doesn't stall the animation (a same-sized placeholder holds its place).
+  const [mapReady, setMapReady] = useState(false);
+  useEffect(() => {
+    if (!open) setMapReady(false);
+  }, [open]);
+
+  // Render into <body> so the panel is fixed to the viewport, not to the scrolled checkout container
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+  if (!mounted) return null;
+
+  return createPortal(
+    <AnimatePresence onExitComplete={() => setLocked(false)}>
       {open && (
         <>
           <motion.div
@@ -86,18 +106,22 @@ export default function AddressLayer({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
+            transition={{ duration: 0.25 }}
             className="fixed inset-0 bg-[#00000040] z-[55] mb-0"
             onClick={onClose}
           />
 
           <motion.div
-            key="delivery-datetime-layer"
+            key="address-layer"
             initial={{ x: "100%" }}
             animate={{ x: 0 }}
             exit={{ x: "100%" }}
-            transition={{ type: "spring", stiffness: 300, damping: 30 }}
-            className="absolute left-0 right-0 top-0 bottom-0 
-            md:fixed md:top-4 md:right-4 md:bottom-4 md:left-auto 
+            transition={SIDE_LAYER_TRANSITION}
+            style={{ willChange: "transform" }}
+            onAnimationComplete={() => {
+              if (open) setMapReady(true);
+            }}
+            className="fixed inset-0 md:top-4 md:right-4 md:bottom-4 md:left-auto
             md:rounded-[8px] flex z-[60] bg-white overflow-hidden md:justify-end mb-0"
           >
             <div className="w-full md:w-[520px] md:mx-0 h-full bg-white flex flex-col">
@@ -113,12 +137,16 @@ export default function AddressLayer({
               {/* content */}
               <div className="flex-1 overflow-auto px-4 pt-8 pb-[120px] space-y-6 md:px-10 md:py-5">
                 <div className="w-full h-fit md:h-fit overflow-hidden mb-6">
-                  <YandexMap
-                    onLocationChange={(location) => {
-                      // When user selects a location on the map, populate the address field
-                      setValue("address", location.address);
-                    }}
-                  />
+                  {mapReady ? (
+                    <YandexMap
+                      onLocationChange={(location) => {
+                        // When user selects a location on the map, populate the address field
+                        setValue("address", location.address);
+                      }}
+                    />
+                  ) : (
+                    <div className="w-full h-[300px] md:h-[360px] bg-[#F8FAFC] animate-pulse" />
+                  )}
                 </div>
 
                 <TextField
@@ -171,6 +199,7 @@ export default function AddressLayer({
           </motion.div>
         </>
       )}
-    </AnimatePresence>
+    </AnimatePresence>,
+    document.body,
   );
 }
