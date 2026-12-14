@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { YMaps, Map } from "@pbe/react-yandex-maps";
 import axios from "axios";
 import Image from "next/image";
@@ -33,17 +33,24 @@ const YandexMap: React.FC<YandexMapProps> = ({ onLocationChange }) => {
     }
   };
 
+  // Only the newest lookup may update the address (a slower, older response must not overwrite it)
+  const lookupSeq = useRef(0);
+
+  /** coords are [longitude, latitude] — the order the Yandex geocoder expects */
   const getAddress = async (coords: number[]) => {
+    const seq = ++lookupSeq.current;
     try {
       const response = await axios.get(
         `https://geocode-maps.yandex.ru/1.x/?apikey=62a8dde9-9abb-4c5a-81c1-67a6bd19e7a8&geocode=${String(
           coords
         )}&lang=ru_RU&format=json`
       );
+      if (seq !== lookupSeq.current) return;
       if (response?.data) {
         const geoObject =
           response.data.response.GeoObjectCollection.featureMember[0]
             ?.GeoObject;
+        if (!geoObject) return; // nothing found at these coordinates
         let city = "";
         if (geoObject.metaDataProperty?.GeocoderMetaData?.Address?.Components) {
           for (const item of geoObject.metaDataProperty.GeocoderMetaData.Address
@@ -69,8 +76,9 @@ const YandexMap: React.FC<YandexMapProps> = ({ onLocationChange }) => {
       navigator.geolocation.getCurrentPosition(
         (position) => {
           const { latitude, longitude } = position.coords;
+          // The map takes [lat, lon]; the geocoder takes [lon, lat]
           mapInstance?.setCenter([latitude, longitude], 16);
-          getAddress([latitude, longitude]);
+          getAddress([longitude, latitude]);
         },
         (error) => {
           console.error("[YandexMap] Geolocation error:", error);
@@ -118,8 +126,9 @@ const YandexMap: React.FC<YandexMapProps> = ({ onLocationChange }) => {
         style={{
           width: 36,
           height: 72,
-          bottom: isMobile ? 10 : 64, // distance from top of map
-          right: isMobile ? 10 : 16, // align with location button
+          // Stacked above the location button (36px tall) with an 8px gap
+          bottom: isMobile ? 8 + 36 + 8 : 64,
+          right: isMobile ? 8 : 16, // align with location button
           padding: 0,
         }}
       >
